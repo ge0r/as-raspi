@@ -1,4 +1,6 @@
 ---
+- name: Remove unneeded packages
+  ansible.builtin.import_tasks: remove-packages.yml
 - name: Enable cgroups
   ansible.builtin.import_tasks: enable-cgroups.yml
 - name: Install k3s

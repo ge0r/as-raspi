@@ -1,7 +1,4 @@
 raspberries:
-  hosts:
-    remus-lupi:
-      ansible_python_interpreter: /usr/bin/python3.11
   children:
     workers:
     control:

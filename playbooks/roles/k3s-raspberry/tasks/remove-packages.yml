@@ -1,0 +1,7 @@
+---
+- name: Remove brltty
+  become: true
+  ansible.builtin.apt:
+    name: brltty
+    state: absent
+    purge: true

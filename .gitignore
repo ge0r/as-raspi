@@ -1,0 +1,3 @@
+# k3s admin kubeconfig (full cluster access) - fetched by playbooks/fetch-kubeconfig.yml
+kubeconfig
+*.kubeconfig

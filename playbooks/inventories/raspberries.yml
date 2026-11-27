@@ -1,31 +1,15 @@
-raspberries:
+all:
+  vars:
+    ansible_user: ansible
+    ansible_python_interpreter: /usr/bin/python3.11
   children:
-    workers:
-    control:
-  vars:
-    ansible_user: ansible
-
-cluster:
-  children:
-    workers:
-    control:
-  vars:
-    ansible_user: ansible
-
-workers:
-  hosts:
-    raspberry-potter:
-      ansible_python_interpreter: /usr/bin/python3.11
-    serverus-snape:
-      ansible_python_interpreter: /usr/bin/python3.11
-    bananasilisk:
-      ansible_python_interpreter: /usr/bin/python3.11
-  vars:
-    ansible_user: ansible
-
-control:
-  hosts:
-    raspberry-potter:
-      ansible_python_interpreter: /usr/bin/python3.11
-  vars:
-    ansible_user: ansible
+    cluster:
+      children:
+        control:
+          hosts:
+            raspberry-potter:
+        workers:
+          hosts:
+            raspberry-potter:
+            serverus-snape:
+            bananasilisk:

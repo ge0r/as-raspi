@@ -1,24 +1,41 @@
 ---
 # More info here https://docs.k3s.io/installation/requirements?os=pi#cgroups
+# Only Raspberry Pi OS needs this: kernel disables memory cgroup by default.
+# Other distros (e.g. Armbian) already have cgroup enabled, so skip them.
 - name: Set cgroup configuration
   ansible.builtin.set_fact:
     cgroup_string: "cgroup_memory=1 cgroup_enable=memory"
 
-- name: Read cmdline.txt from remote host
-  ansible.builtin.slurp:
-    src: /boot/firmware/cmdline.txt
-  register: cmdline_file
-
-- name: Decode cmdline
-  ansible.builtin.set_fact:
-    cmdline_current: "{{ cmdline_file.content | b64decode | trim }}"
-
-- name: Ensure cgroup flags are added if not already present
-  become: true
-  ansible.builtin.lineinfile:
+- name: Check for Raspberry Pi OS cmdline.txt
+  ansible.builtin.stat:
     path: /boot/firmware/cmdline.txt
-    regexp: "^.*$"
-    line: "{{ cmdline_current }} {{ cgroup_string }}"
-    backrefs: no
-  when: "cgroup_string not in cmdline_current"
-  notify: reboot_required
+  register: cmdline_stat
+
+- name: Enable cgroups in cmdline.txt
+  block:
+    - name: Read cmdline.txt from remote host
+      ansible.builtin.slurp:
+        src: /boot/firmware/cmdline.txt
+      register: cmdline_file
+
+    - name: Decode cmdline
+      ansible.builtin.set_fact:
+        cmdline_current: "{{ cmdline_file.content | b64decode | trim }}"
+
+    - name: Ensure cgroup flags are added if not already present
+      become: true
+      ansible.builtin.lineinfile:
+        path: /boot/firmware/cmdline.txt
+        regexp: "^.*$"
+        line: "{{ cmdline_current }} {{ cgroup_string }}"
+        backrefs: no
+      when: "cgroup_string not in cmdline_current"
+      notify: reboot_required
+  when: cmdline_stat.stat.exists
+
+- name: Verify memory cgroup is available
+  ansible.builtin.command: cat /sys/fs/cgroup/cgroup.controllers
+  register: cgroup_controllers
+  changed_when: false
+  failed_when: "'memory' not in cgroup_controllers.stdout"
+  when: not cmdline_stat.stat.exists

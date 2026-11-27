@@ -3,5 +3,7 @@
   ansible.builtin.import_tasks: remove-packages.yml
 - name: Enable cgroups
   ansible.builtin.import_tasks: enable-cgroups.yml
+- name: Reboot now if cgroups changed, before installing k3s
+  ansible.builtin.meta: flush_handlers
 - name: Install k3s
   ansible.builtin.import_tasks: install-k3s.yml

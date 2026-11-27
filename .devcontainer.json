@@ -3,6 +3,15 @@
   "runArgs": [
     "--dns=192.168.178.1"
   ],
+  "containerEnv": {
+    "ANSIBLE_CONFIG": "${containerWorkspaceFolder}/playbooks/ansible.cfg",
+    "KUBECONFIG": "${containerWorkspaceFolder}/kubeconfig"
+  },
+  "mounts": [
+    // Keeps the SSH key (trusted by the Pis) and known_hosts across container rebuilds
+    "source=as-raspi-ssh,target=/root/.ssh,type=volume"
+  ],
+  "postCreateCommand": "apk add --no-cache kubectl && chmod 700 /root/.ssh && (test -f /root/.ssh/id_rsa || ssh-keygen -t rsa -b 4096 -N '' -f /root/.ssh/id_rsa)",
   "customizations": {
     "vscode": {
       "extensions": [

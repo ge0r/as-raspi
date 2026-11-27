@@ -8,6 +8,8 @@
   block:
     - name: Install k3s server on control node
       become: true
+      environment:
+        INSTALL_K3S_VERSION: "{{ k3s_version }}"
       shell: curl -sfL https://get.k3s.io | sh -
 
     - name: Wait for k3s to be ready on control node
@@ -15,7 +17,11 @@
         port: 6443
         host: "{{ ansible_default_ipv4.address }}"
         delay: 10
+  when: "'control' in group_names and not k3s_binary.stat.exists"
 
+# Read the token on every run
+- name: Read k3s join token on control node
+  block:
     - name: Get k3s token from control node
       become: true
       ansible.builtin.slurp:
@@ -25,7 +31,7 @@
     - name: Set k3s token fact on control node
       ansible.builtin.set_fact:
         k3s_token: "{{ k3s_token_file.content | b64decode | trim }}"
-  when: "'control' in group_names and not k3s_binary.stat.exists"
+  when: "'control' in group_names"
 
 - name: Install k3s agent on worker-only nodes
   block:
@@ -36,6 +42,7 @@
     - name: Install k3s agent
       become: true
       environment:
+        INSTALL_K3S_VERSION: "{{ k3s_version }}"
         K3S_URL: "https://{{ hostvars[groups['control'][0]]['ansible_default_ipv4']['address'] }}:6443"
         K3S_TOKEN: "{{ k3s_token }}"
       shell: curl -sfL https://get.k3s.io | sh -

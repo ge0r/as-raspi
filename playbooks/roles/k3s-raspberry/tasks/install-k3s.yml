@@ -10,7 +10,7 @@
       become: true
       environment:
         INSTALL_K3S_VERSION: "{{ k3s_version }}"
-      shell: curl -sfL https://get.k3s.io | sh -
+      shell: curl -sfL https://raw.githubusercontent.com/k3s-io/k3s/{{ k3s_version }}/install.sh | sh -
 
     - name: Wait for k3s to be ready on control node
       ansible.builtin.wait_for:
@@ -45,5 +45,5 @@
         INSTALL_K3S_VERSION: "{{ k3s_version }}"
         K3S_URL: "https://{{ hostvars[groups['control'][0]]['ansible_default_ipv4']['address'] }}:6443"
         K3S_TOKEN: "{{ k3s_token }}"
-      shell: curl -sfL https://get.k3s.io | sh -
+      shell: curl -sfL https://raw.githubusercontent.com/k3s-io/k3s/{{ k3s_version }}/install.sh | sh -
   when: "'workers' in group_names and 'control' not in group_names and not k3s_binary.stat.exists"

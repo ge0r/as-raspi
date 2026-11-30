@@ -1,0 +1,30 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "customManagers": [
+    {
+      "description": "k3s release installed by the k3s-raspberry role",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^playbooks/roles/k3s-raspberry/defaults/main\\.yml$/"
+      ],
+      "matchStrings": [
+        "k3s_version:\\s*(?<currentValue>\\S+)"
+      ],
+      "depNameTemplate": "k3s-io/k3s",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\+k3s(?<build>\\d+)$"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Merging a k3s bump does not upgrade running nodes; upgrade them manually (see README)",
+      "matchDepNames": [
+        "k3s-io/k3s"
+      ],
+      "automerge": false
+    }
+  ]
+}

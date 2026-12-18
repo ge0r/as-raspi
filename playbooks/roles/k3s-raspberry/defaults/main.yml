@@ -2,4 +2,4 @@
 # k3s release installed on all nodes. Keep server and agents on the same
 # version; agents must never be newer than the server.
 # Releases: https://github.com/k3s-io/k3s/releases
-k3s_version: v1.37.2+k3s1
+k3s_version: v1.37.4+k3s1
